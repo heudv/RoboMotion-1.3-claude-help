@@ -7,6 +7,8 @@ Ein einfaches 3D-Roboter-Projekt: Der Roboter lernt laufen und kann jetzt auch g
   - misst die Position 10-mal statt einmal
   - drückt fester zu, sobald das Objekt rutscht
   - merkt einen Fehlgriff und versucht es bis zu 4-mal
+  - hat eine deutlich höhere chance korrekt zu greifen
+  - bei Fehlgriffen passt er sich in milisekunden an
 
 Das Laufen ist unverändert. Greifen und Laufen sind noch zwei getrennte Teile.
 
