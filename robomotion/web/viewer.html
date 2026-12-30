@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RoboMotion 1.4</title>
+<title>RoboMotion 1.5</title>
 <meta name="claude:search" content="3D-Simulation eines vierbeinigen Roboters, der gelernt hat zu laufen. Man kann eine Mission ansehen, in der er Objekte greift und wegträgt, oder ihn per Klick und Tastatur selbst steuern und schubsen.">
 <style>
   html,body{margin:0;height:100%;overflow:hidden;background:#10151c;color:#e8eef5;font:14px system-ui,sans-serif}
@@ -21,7 +21,7 @@
 <body>
 <canvas id="c"></canvas>
 <div class="bar" id="top">
-  <b>RoboMotion 1.4</b>
+  <b>RoboMotion 1.5</b>
   <button id="mMission">Mission ansehen</button>
   <button id="mLive">Selbst steuern</button>
 </div>
@@ -38,6 +38,7 @@
     <button id="push">Schubsen</button>
     <button id="learned" class="on">Gelerntes: an</button>
     <select id="ground"><option value="flat">Eben</option><option value="bumps">Uneben</option><option value="steps">Stufen</option><option value="ramp">Rampe</option></select>
+    <button id="game">Münzjagd</button>
     <button id="restart">Neu</button>
   </span>
 </div>
@@ -235,6 +236,7 @@ function drawScene(frame,scene){
     }
     poly(Array.from({length:12},(_,i)=>[...ring(i),z+.28]),"#9584b3");
   }
+  if(scene.coin){ const [x,y]=scene.coin; circle(h,x,y,.2,"#ffd54a",3); ball([x,y,h(x,y)+.15],.07,"#ffd54a"); }
   (frame.o||[]).forEach((p,i)=>ball(p,scene.radii[i],["#e8564a","#f2c14e","#4fb3d9","#8fd14f","#d96fc0"][i%5]));
   const R=frame.r, at=(x,y,z)=>add(frame.p,mul(R,[x,y,z]));
   const c=[];
@@ -253,9 +255,12 @@ function drawScene(frame,scene){
 }
 
 /* ---------- Ablauf ---------- */
+let coin=null, score=0, started=0, best=0;
+function newCoin(){const a=Math.random()*2*Math.PI, r=1+Math.random()*1.2; coin=[robot.pos[0]+r*Math.cos(a), robot.pos[1]+r*Math.sin(a)]}
+function game(){ reset(); score=0; started=performance.now(); newCoin(); }
 let mode="mission", playing=true, clock=0, robot, goal=null, useLearned=true, lastTime=null, rest=0;
 const keys=new Set();
-function reset(){ robot=new Robot($("ground").value); goal=null; cam.target=[...robot.pos]; }
+function reset(){ robot=new Robot($("ground").value); goal=null; coin=null; cam.target=[...robot.pos]; }
 function setMode(m){
   mode=m;
   $("mMission").classList.toggle("on",m==="mission"); $("mLive").classList.toggle("on",m==="live");
@@ -295,9 +300,14 @@ function tick(now){
     $("play").textContent=playing&&clock<M.frames.length-1?"Pause":"Start";
   }else{
     rest+=dt; while(rest>=.02){ control(); rest-=.02; }
-    frame=liveFrame(); scene={ground:$("ground").value, goal};
+    frame=liveFrame(); if(coin&&Math.hypot(coin[0]-robot.pos[0],coin[1]-robot.pos[1])<.25){score++; newCoin()}
+    const left=coin?Math.max(0,60-(now-started)/1000):0;
+    if(coin&&!left){best=Math.max(best,score); coin=null}
+    scene={ground:$("ground").value, goal, coin};
     const up=robot.R[8], tall=robot.pos[2]-robot.h(robot.pos[0],robot.pos[1]);
     $("status").textContent=up<.5||tall<.12?"Umgefallen. Drück „Neu“."
+      :coin?`Münzen: ${score} · noch ${Math.ceil(left)} s · Bestwert: ${best}`
+      :started?`Zeit um! Münzen: ${score} · Bestwert: ${Math.max(best,score)}`
       :"Klick auf den Boden, dann läuft er hin. Oder Tasten W A S D.";
   }
   cam.target=cam.target.map((v,i)=>v+(frame.p[i]*(i<2?1:.5)-v)*Math.min(1,dt*3));
@@ -310,7 +320,7 @@ $("mLive").onclick=()=>setMode("live");
 $("play").onclick=()=>{ if(clock>=DATA.mission.frames.length-1){clock=0;playing=true}else playing=!playing; };
 $("time").max=DATA.mission.frames.length-1;
 $("time").oninput=e=>{clock=Number(e.target.value)};
-$("restart").onclick=reset; $("ground").onchange=reset;
+$("game").onclick=game; $("restart").onclick=()=>{started=0; reset()}; $("ground").onchange=reset;
 $("push").onclick=()=>{const a=Math.random()*2*Math.PI; robot.vel[0]+=.8*Math.cos(a); robot.vel[1]+=.8*Math.sin(a)};
 $("learned").onclick=e=>{useLearned=!useLearned; e.target.classList.toggle("on",useLearned); e.target.textContent="Gelerntes: "+(useLearned?"an":"aus")};
 addEventListener("keydown",e=>keys.add(e.key.toLowerCase()));

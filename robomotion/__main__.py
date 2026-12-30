@@ -5,7 +5,7 @@ import webbrowser
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="robomotion", description="RoboMotion 1.4")
+    parser = argparse.ArgumentParser(prog="robomotion", description="RoboMotion 1.5")
     sub = parser.add_subparsers(dest="command")
     for name, text in (("demo", "Mission berechnen und im Browser ansehen"),
                        ("mission", "Mission berechnen, ohne den Browser zu öffnen")):

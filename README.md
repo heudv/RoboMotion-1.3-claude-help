@@ -1,4 +1,6 @@
-# RoboMotion 1.4
+# RoboMotion 1.5
+
+**Neu in 1.5:** Münzjagd im Browser. Unter „Selbst steuern“ auf „Münzjagd“ drücken und in 60 Sekunden möglichst viele Münzen einsammeln.
 
 Ein vierbeiniger Roboter, der **wirklich läuft**: Er kommt nur voran, weil seine Füße auf den
 Boden drücken. Er lernt das saubere Laufen selbst, weicht Hindernissen aus, greift Objekte
